@@ -10,7 +10,7 @@ internal object ChannelUpdates {
     val channel = UpdateChannel.STORE
 
     fun open(context: Context, origin: String?, version: String, apkPath: String, notify: (String) -> Unit) {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.zhibeifw.app"))
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${BuildConfig.PLAY_APPLICATION_ID}"))
             .setPackage("com.android.vending")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {

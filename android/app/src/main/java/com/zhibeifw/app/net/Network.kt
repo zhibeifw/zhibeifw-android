@@ -39,6 +39,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -60,7 +61,7 @@ object NetConfig {
     const val PRIVACY_URL = "https://zhibeifw.com/privacy"
     /** 官网（两端都能下载）：长按图标菜单“分享”分享的链接 */
     const val SITE_URL = "https://zhibeifw.com"
-    const val SOURCE_URL = "https://github.com/zhibeifw/zhibeifw-app"
+    const val SOURCE_URL = "https://github.com/zhibeifw/zhibeifw-android"
 }
 
 sealed class NetResult {
@@ -125,6 +126,8 @@ fun buildUrl(origin: String, path: String): String {
 /** 网络状态（ConnectivityManager）。“有没有网络连接”用系统的，不用“能否上网”检测。 */
 class Connectivity(ctx: Context) {
     var connected by mutableStateOf(true); private set
+    private val reconnections = MutableStateFlow(0)
+    val reconnectVersion: Int get() = reconnections.value
     val onReconnect = ArrayList<() -> Unit>()
     private val cm = ctx.getSystemService(ConnectivityManager::class.java)
 
@@ -149,7 +152,15 @@ class Connectivity(ctx: Context) {
     private fun apply(caps: NetworkCapabilities?) {
         val was = connected
         connected = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-        if (connected && !was) onReconnect.toList().forEach { it() }
+        if (connected && !was) {
+            reconnections.value++
+            onReconnect.toList().forEach { it() }
+        }
+    }
+
+    suspend fun awaitReconnect() {
+        val version = reconnectVersion
+        reconnections.first { it != version }
     }
 }
 

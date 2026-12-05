@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.zhibeifw.app.images.ImageLoader
+import com.zhibeifw.app.net.Connectivity
 import com.zhibeifw.app.net.Network
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -20,7 +21,7 @@ class ImageLoaderDeviceTest {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val dir = File(ctx.cacheDir, "il-test-${System.nanoTime()}").apply { mkdirs() }
         try {
-            val loader = ImageLoader(Network(ctx), File(dir, "cache"))
+            val loader = ImageLoader(Network(ctx), File(dir, "cache"), Connectivity(ctx))
             val local = File(dir, "cover.png")
             local.outputStream().use {
                 Bitmap.createBitmap(64, 36, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)

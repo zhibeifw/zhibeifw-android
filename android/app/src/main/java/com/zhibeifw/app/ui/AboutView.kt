@@ -129,7 +129,7 @@ fun AboutView(model: AppModel) {
                     ) {
                         Txt("智悲佛网", S.caption, C.labelSecondary())
                         Txt(
-                            "版本 " + model.versionName,
+                            model.aboutVersion,
                             S.caption,
                             C.labelTertiary()
                         )

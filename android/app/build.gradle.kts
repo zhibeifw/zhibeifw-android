@@ -14,6 +14,7 @@ val appVersionName =
     versionProps["MARKETING_VERSION"] ?: error("Version.xcconfig 缺 MARKETING_VERSION")
 val appVersionCode = versionProps["CURRENT_PROJECT_VERSION"]?.toIntOrNull()
     ?: error("Version.xcconfig 缺 CURRENT_PROJECT_VERSION")
+val playApplicationId = "zhibeifw.app"
 // 构建号必须是“版本号去点 + 两位序号（01 起）”，对不上就不让打包，免得两个数字改了一个忘了另一个
 check(
     Regex("""\d{4}\.\d{2}\.\d{2}""").matches(appVersionName) &&
@@ -25,6 +26,25 @@ check(
 // 正式签名：原生版自己的一把（以后不再换）。密钥放在项目外，路径和口令写在用户目录的
 // ~/.gradle/gradle.properties（ZBFW_UPLOAD_STORE_FILE 等四项），不写进项目里的任何文件。
 fun signingProp(name: String): String? = providers.gradleProperty(name).orNull
+
+abstract class GenerateShortcuts : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val template: RegularFileProperty
+
+    @get:Input
+    abstract val applicationId: Property<String>
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val shortcuts = outputDirectory.file("xml/shortcuts.xml").get().asFile
+        shortcuts.parentFile.mkdirs()
+        shortcuts.writeText(template.get().asFile.readText().replace("@APPLICATION_ID@", applicationId.get()))
+    }
+}
 
 android {
     namespace = "com.zhibeifw.app"
@@ -43,7 +63,11 @@ android {
     flavorDimensions += "distribution"
     productFlavors {
         create("site") { dimension = "distribution"; isDefault = true }
-        create("play") { dimension = "distribution" }
+        create("play") {
+            dimension = "distribution"
+            applicationId = playApplicationId
+            buildConfigField("String", "PLAY_APPLICATION_ID", "\"$playApplicationId\"")
+        }
     }
 
     signingConfigs {
@@ -60,7 +84,7 @@ android {
 
     buildTypes {
         debug {
-            // 开发包和 v1.0 / 正式包并存（签名不同，不能覆盖安装）；正式包仍是 com.zhibeifw.app
+            // 调试版与两个渠道的正式版可以并存。
             applicationIdSuffix = ".dev"
         }
         release {
@@ -85,6 +109,18 @@ android {
     }
 
     testOptions { unitTests.isReturnDefaultValues = true }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val variantName = variant.name
+        val generateShortcuts = tasks.register<GenerateShortcuts>("generate${variantName.replaceFirstChar { it.uppercaseChar() }}Shortcuts") {
+            template.set(layout.projectDirectory.file("src/main/shortcuts.xml.template"))
+            applicationId.set(variant.applicationId)
+            outputDirectory.set(layout.buildDirectory.dir("generated/shortcuts/$variantName"))
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(generateShortcuts, GenerateShortcuts::outputDirectory)
+    }
 }
 
 // 单元测试读仓库根目录 doc/test-vectors 里两端共用的测试数据：数据变了测试要重跑

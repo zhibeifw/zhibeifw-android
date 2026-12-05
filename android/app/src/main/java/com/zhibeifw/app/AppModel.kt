@@ -90,7 +90,7 @@ class AppModel(private val ctx: Context) {
     lateinit var store: Store; private set
     val net = Network(ctx)
     val connectivity = Connectivity(ctx)
-    val images = ImageLoader(net, File(ctx.cacheDir, "covers-cache"))
+    val images = ImageLoader(net, File(ctx.cacheDir, "covers-cache"), connectivity)
     var player: PlayerController? by mutableStateOf(null); private set
     var downloads: DownloadManager? by mutableStateOf(null); private set
     // 后台任务里没接住的错误只记日志，不让 App 崩溃
@@ -127,6 +127,11 @@ class AppModel(private val ctx: Context) {
 
     val versionName: String = BuildConfig.VERSION_NAME
     val channel = ChannelUpdates.channel
+    val aboutVersion: String = "版本 $versionName · " + when {
+        BuildConfig.DEBUG -> "测试版（构建 ${BuildConfig.VERSION_CODE}）"
+        channel == UpdateChannel.STORE -> "商店版"
+        else -> "下载版"
+    }
     val upgrade = UpgradeChecker(ctx, net, scope, versionName, channel) { alert = AlertSpec(it) }
     private val covers = CoverArchive(files, images, scope)
     /** 桌面小组件的数据 */

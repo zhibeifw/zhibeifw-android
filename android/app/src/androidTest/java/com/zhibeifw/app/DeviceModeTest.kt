@@ -33,7 +33,7 @@ class DeviceModeTest {
             assertEquals("https://example.org/releases/new.apk", intent.dataString)
         } else {
             assertEquals("com.android.vending", intent.`package`)
-            assertEquals("market://details?id=com.zhibeifw.app", intent.dataString)
+            assertEquals("market://details?id=zhibeifw.app", intent.dataString)
         }
     }
 

@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import com.zhibeifw.app.core.Json
+import com.zhibeifw.app.core.isValidId
 import java.io.File
 
 // App 和桌面小组件之间传的数据（与 iOS WidgetShared/WidgetSnapshot.swift 同样的内容）：
@@ -117,7 +118,7 @@ object WidgetStore {
     )
 }
 
-/** 点小组件打开 App 的链接（App 内部用，只发给自己的 MainActivity） */
+/** 小组件和启动快捷方式的入口。浏览器只能通过清单注册的课程链接进入。 */
 sealed class WidgetLink {
     /** 进这门课的课程页 */
     data class Series(val id: String) : WidgetLink()
@@ -145,14 +146,14 @@ sealed class WidgetLink {
     companion object {
         const val SCHEME = "zhibeifw"
         fun parse(uri: Uri?): WidgetLink? {
-            if (uri?.scheme != SCHEME) return null
+            if (uri?.scheme != SCHEME || !uri.isHierarchical) return null
             when (uri.host) {
                 "recent" -> return Recent
                 "favorites" -> return Favorites
                 "downloads" -> return Downloads
                 "share" -> return Share
             }
-            val id = uri.getQueryParameter("id")?.takeIf { it.isNotEmpty() } ?: return null
+            val id = uri.getQueryParameter("id")?.takeIf(::isValidId) ?: return null
             return when (uri.host) {
                 "series" -> Series(id)
                 "player" -> Player(id)

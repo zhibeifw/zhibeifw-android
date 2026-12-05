@@ -394,6 +394,30 @@ object Tok {
             const val idleTrackOffset: Float = 4f
             const val metadataOffset: Float = 4f
         }
+        object WindowsLayout {
+            const val sidebarMinimum: Float = 138f
+            const val sidebarMaximum: Float = 210f
+            const val sidebarFraction: Float = 0.19f
+            const val sidebarPadding: Float = 10f
+            const val headerInset: Float = 20f
+            const val headerFont: Float = 18f
+            const val bodyInset: Float = 24f
+            const val scrollInset: Float = 20f
+            const val shelfGap: Float = 32f
+            const val shelfTitleGap: Float = 12f
+            const val shelfCardGap: Float = 20f
+            const val shelfTitleFont: Float = 18f
+            const val shelfSmallCard: Float = 220f
+            const val shelfLargeCard: Float = 320f
+            const val shelfFullWidth: Float = 820f
+            const val shelfScaleWidth: Float = 870f
+            const val shelfMinimumScale: Float = 0.65f
+            const val courseMaxWidth: Float = 820f
+            const val courseCoverWidth: Float = 300f
+            const val courseTitleFont: Float = 28f
+            const val courseListTitleFont: Float = 20f
+            const val coursePillRadius: Float = 20f
+        }
         object WindowsMiniPlayer {
             const val width: Float = 744f
             const val height: Float = 56f

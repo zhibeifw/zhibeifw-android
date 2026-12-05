@@ -32,6 +32,7 @@ import com.zhibeifw.app.core.coverSourcePath
 import com.zhibeifw.app.core.placeholderColor
 import com.zhibeifw.app.design.C
 import com.zhibeifw.app.design.generated.Tok
+import com.zhibeifw.app.net.Connectivity
 import com.zhibeifw.app.net.NetConfig
 import com.zhibeifw.app.net.Network
 import com.zhibeifw.app.net.buildUrl
@@ -55,7 +56,7 @@ import kotlinx.coroutines.withContext
 // 按相对路径作缓存键；内存缓存 LruCache（按字节数限额）+ 磁盘缓存（系统缓存目录，不设上限）；
 // 网络走当前线路；BitmapFactory + inSampleSize 降采样到显示尺寸；离开屏幕的请求随协程取消。
 // 列表里的小图先下发布脚本生成的 320 / 640 小图（coverSourcePath），服务器上没有就改用原图。
-class ImageLoader(private val net: Network, val diskDir: File) {
+class ImageLoader(private val net: Network, val diskDir: File, private val connectivity: Connectivity) {
     private val memory = object : LruCache<String, Bitmap>(48 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
@@ -134,6 +135,18 @@ class ImageLoader(private val net: Network, val diskDir: File) {
             val bmp = decode(diskFile(src), px) ?: run { diskFile(src).delete(); null }
             bmp?.also { put(key(src, px), path, it) }
         }
+    }
+
+    /** 在屏幕上的封面离线失败后，等系统恢复连接，再取一次。 */
+    suspend fun loadVisibleCover(path: String, requested: Int, localFile: File?, onFailure: () -> Unit): Bitmap? {
+        val startedOnline = connectivity.connected
+        val version = connectivity.reconnectVersion
+        load(path, requested, localFile)?.let { return it }
+        onFailure()
+        if (path.isEmpty() || path.startsWith("local:")) return null
+        if (startedOnline && connectivity.connected && connectivity.reconnectVersion == version) return null
+        if (!connectivity.connected) connectivity.awaitReconnect()
+        return load(path, requested, localFile)
     }
 
     /** 原图在磁盘缓存里的文件（没有就先下载）；取不到返回 null。 */
@@ -295,11 +308,11 @@ fun CoverImage(
                 img = exact.asImageBitmap(); failed = false; alpha.snapTo(1f); return@LaunchedEffect
             }
             if (path.isEmpty() && localFile == null) return@LaunchedEffect
-            val bmp = loader.load(path, px, localFile)
+            val bmp = loader.loadVisibleCover(path, px, localFile) { if (img == null) failed = true }
             if (bmp != null) {
                 img = bmp.asImageBitmap(); failed = false
                 alpha.animateTo(1f, tween(Tok.Motion.fadeMs.toInt()))
-            } else if (img == null) failed = true
+            }
         }
         img?.let {
             Image(
