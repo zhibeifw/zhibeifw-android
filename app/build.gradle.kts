@@ -5,7 +5,7 @@ plugins {
 
 // versionName 是版本号 年.月.日（一个版本号只正式发布一次）；versionCode = 版本号去点 + 两位序号，这个版本里每构建一次加一。
 // 两端共用仓库根目录的 Version.xcconfig，这里不写数字。
-val versionFile = rootDir.parentFile.resolve("Version.xcconfig")
+val versionFile = rootDir.resolve("Version.xcconfig")
 val versionProps = versionFile.readLines()
     .map { it.substringBefore("//").trim() }
     .filter { "=" in it }
@@ -125,7 +125,7 @@ androidComponents {
 
 // 单元测试读仓库根目录 doc/test-vectors 里两端共用的测试数据：数据变了测试要重跑
 tasks.withType<Test>().configureEach {
-    inputs.dir(rootDir.parentFile.resolve("doc/test-vectors")).withPropertyName("testVectors")
+    inputs.dir(rootDir.resolve("doc/test-vectors")).withPropertyName("testVectors")
 }
 
 dependencies {

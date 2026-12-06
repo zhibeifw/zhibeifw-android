@@ -22,10 +22,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // 两端共用的测试数据（仓库根目录 doc/test-vectors/*.json）：iOS 的 TestVectorTests.swift 读同一份，用例不会两边抄岔。
-// 单元测试的工作目录是 android/app。
+// 单元测试的工作目录是 app。
 class TestVectorTest {
     private fun load(name: String): Map<*, *> =
-        Json.parse(File("../../doc/test-vectors/$name.json").readText()) as Map<*, *>
+        Json.parse(File("../doc/test-vectors/$name.json").readText()) as Map<*, *>
 
     /** JSON 里的 null 读出来是 JsonNull，传给被测函数时换成 null */
     private fun value(v: Any?): Any? = if (v == JsonNull) null else v

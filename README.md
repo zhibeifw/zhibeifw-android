@@ -4,10 +4,9 @@
 
 ## 本地构建
 
-在 Android Studio 中打开 `android/`，选择 `siteDebug` 或 `playDebug`。也可以在配置好 Android SDK 和 JDK 的环境里运行：
+在 Android Studio 中打开仓库根目录，选择 `siteDebug` 或 `playDebug`。也可以在配置好 Android SDK 和 JDK 的环境里运行：
 
 ```sh
-cd android
 ./gradlew :app:assembleSiteDebug :app:assemblePlayDebug
 ./gradlew :app:testSiteDebugUnitTest :app:testPlayDebugUnitTest
 ```

@@ -61,7 +61,7 @@ object NetConfig {
     const val PRIVACY_URL = "https://zhibeifw.com/privacy"
     /** 官网（两端都能下载）：长按图标菜单“分享”分享的链接 */
     const val SITE_URL = "https://zhibeifw.com"
-    const val SOURCE_URL = "https://github.com/zhibeifw/zhibeifw-android"
+    const val SOURCE_URL = "https://github.com/zhibeifw"
 }
 
 sealed class NetResult {

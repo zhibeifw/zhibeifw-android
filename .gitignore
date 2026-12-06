@@ -37,10 +37,11 @@ dist/
 
 # 本机与 IDE 个人文件
 local.properties
-android/.idea/
 *.iml
 xcuserdata/
 *.xcuserstate
 .DS_Store
 *.log
 __pycache__/
+
+.idea/
